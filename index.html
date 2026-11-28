@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Expenses Manager</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- Impostazioni per l'icona sulla Home dell'iPhone -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Expenses">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F3F5F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E121A" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Expenses Manager</h1>
+    <button class="iconbtn" id="b-impost" aria-label="Backup e impostazioni">⚙︎</button>
+  </header>
+  <div id="avvisi" style="display:flex;flex-direction:column;gap:8px"></div>
+
+  <!-- SCHEDA 1: aggiungi spesa (si apre per prima) -->
+  <section id="v-add" class="card">
+    <h2 id="f-titolo">Aggiungi spesa</h2>
+    <div>
+      <label for="f-imp">Importo</label>
+      <div class="amount">
+        <input id="f-imp" inputmode="decimal" placeholder="0,00" autocomplete="off">
+        <select id="f-val" aria-label="Valuta"></select>
+      </div>
+      <div class="hint" id="f-eurhint"></div>
+    </div>
+    <div><span class="lbl">Categoria</span><div class="chips" id="f-cat"></div></div>
+    <div id="w-sub"><span class="lbl">Tipo</span><div class="chips" id="f-sub"></div></div>
+    <div id="w-desc"><label for="f-desc" id="l-desc">Descrizione</label><input id="f-desc"></div>
+    <div id="w-nome"><label for="f-nome" id="l-nome">Nome del locale</label><input id="f-nome"></div>
+    <div id="w-luogo"><label for="f-luogo" id="l-luogo">Luogo</label><input id="f-luogo"></div>
+    <div class="row2">
+      <div><label for="f-citta">Città</label><input id="f-citta" placeholder="es. Londra"></div>
+      <div><label for="f-paese">Paese</label><select id="f-paese"></select></div>
+    </div>
+    <div class="maps" id="f-maps"></div>
+    <div><label for="f-note">Note</label><textarea id="f-note" placeholder="es. cena con il team dopo le qualifiche"></textarea></div>
+    <details id="f-altro">
+      <summary>Data, link esatto, euro a mano</summary>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div><label for="f-data">Data</label><input id="f-data" type="date"></div>
+        <div><label for="f-link">Link Google Maps esatto (facoltativo)</label><input id="f-link" inputmode="url" placeholder="incolla qui se vuoi il punto preciso"></div>
+        <div><label for="f-eur">Importo in euro (facoltativo)</label><input id="f-eur" inputmode="decimal" placeholder="vuoto = calcolato col cambio del giorno">
+          <div class="hint">Utile se l'estratto conto della carta dice una cifra diversa (es. Argentina).</div></div>
+      </div>
+    </details>
+    <button class="btn" id="f-salva">Salva spesa</button>
+    <button class="btn ghost" id="f-annulla" hidden>Annulla modifica</button>
+    <div class="msg" id="f-msg" role="status"></div>
+  </section>
+
+  <!-- SCHEDA 2: elenco spese -->
+  <section id="v-list" class="card" hidden>
+    <h2>Spese</h2>
+    <input id="l-cerca" type="search" placeholder="Cerca per nome, città, note…" aria-label="Cerca">
+    <div id="lista"></div>
+  </section>
+
+  <!-- SCHEDA 3: riepilogo mese / anno -->
+  <section id="v-riep" class="card" hidden>
+    <div class="toprow">
+      <div class="seg" id="r-seg"><button data-p="mese" aria-pressed="true">Mese</button><button data-p="anno" aria-pressed="false">Anno</button></div>
+      <div class="curr" id="r-curr"><button data-c="tutte" aria-pressed="true" aria-label="Valute originali">🌍</button><button data-c="eur" aria-pressed="false" aria-label="Tutto in euro">€</button></div>
+    </div>
+    <div class="period"><button id="r-prev" aria-label="Precedente">‹</button><h2 id="r-nome"></h2><button id="r-next" aria-label="Successivo">›</button></div>
+    <div id="r-tot"></div>
+    <div id="r-anno"></div>
+    <div class="bars" id="r-bars"></div>
+  </section>
+</div>
+
+<nav><div>
+  <button data-v="v-add" aria-current="page">＋ Aggiungi</button>
+  <button data-v="v-list">Spese</button>
+  <button data-v="v-riep">Riepilogo</button>
+</div></nav>
+
+<div id="sheet" class="sheet" hidden><div id="sheet-body"></div></div>
+<input type="file" id="imp-file" accept="application/json,.json" hidden>
+
+<script src="app.js"></script>
+</body>
+</html>

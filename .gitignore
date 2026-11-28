@@ -1,0 +1,5 @@
+# Mai dati veri nel repository
+expenses-backup*.json
+expenses-*.csv
+*.backup.json
+.DS_Store
