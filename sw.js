@@ -2,8 +2,8 @@
 // Strategia "prima la rete": se c'e' connessione prendo sempre la versione nuova (cosi' gli
 // aggiornamenti arrivano subito), altrimenti uso la copia salvata.
 // I dati delle spese NON passano di qui: stanno in IndexedDB e gli aggiornamenti non li toccano.
-const CACHE = "em-app-v1";
-const FILE = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
+const CACHE = "em-app-v2";
+const FILE = ["./", "index.html", "style.css", "app.js", "citta.js", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", ev => { ev.waitUntil(caches.open(CACHE).then(c => c.addAll(FILE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", ev => {

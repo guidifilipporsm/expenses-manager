@@ -52,7 +52,9 @@ const PAESI = [
   ["US","Stati Uniti","USD"],["BR","Brasile","BRL"],["AR","Argentina","ARS"],["MY","Malesia","MYR"],
   ["TH","Thailandia","THB"],["ID","Indonesia","IDR"],["JP","Giappone","JPY"],["AU","Australia","AUD"],
   ["QA","Qatar","QAR"],["AE","Emirati Arabi","AED"],["SA","Arabia Saudita","SAR"],["TR","Turchia","TRY"],
-  ["CH","Svizzera","CHF"],["SG","Singapore","SGD"],["HK","Hong Kong","HKD"]
+  ["CH","Svizzera","CHF"],["SG","Singapore","SGD"],["HK","Hong Kong","HKD"],
+  // AGGIUNTA (28/11)
+  ["SM","San Marino","EUR"],["MC","Monaco (Principato)","EUR"],["HU","Ungheria","HUF"],["CA","Canada","CAD"],["MX","Messico","MXN"]
 ];
 const VALUTE = [...new Set(PAESI.map(p => p[2]))];
 const paese = cod => PAESI.find(p => p[0] === cod);
@@ -195,6 +197,19 @@ async function riprovaInAttesa() {
 // Stato dell'app
 // ---------------------------------------------------------------------------
 let SPESE = [];
+// AGGIUNTA (28/11): citta' -> paese imparate dalle spese salvate (hanno la precedenza sull'elenco fisso)
+let CITTA_IMPARATE = {};
+function paeseDaCitta(citta) { const k = normCitta(citta); return k ? (CITTA_IMPARATE[k] || INDICE_CITTA[k] || null) : null; }
+let timerCitta = null;
+function cittaCambiata() {
+  clearTimeout(timerCitta);
+  timerCitta = setTimeout(() => {
+    const p = paeseDaCitta($("f-citta").value), h = $("f-paesehint");
+    if (!p || !paese(p)) { h.textContent = ""; return; }
+    if ($("f-paese").value !== p) { $("f-paese").value = p; $("f-val").value = paese(p)[2]; aggiornaHintEuro(); }
+    h.textContent = `${bandiera(p)} Paese preso dalla città: se è sbagliato cambialo, me lo ricorderò.`;
+  }, 350);
+}
 const STATO = { cat: "cibo", sub: "Ristorante", modifica: null, periodo: "mese", vista: "tutte", ref: oggiISO().slice(0, 7), erroreTassi: null, persistente: null, ultimoBackup: null };
 
 // ---------------------------------------------------------------------------
@@ -278,6 +293,7 @@ async function salva() {
   catch (err) { msg.className = "msg err"; msg.textContent = "Spesa NON salvata: " + err.message; return; }
   const i = SPESE.findIndex(x => x.id === e.id); if (i >= 0) SPESE[i] = e; else SPESE.push(e);
   await setMeta("ultimoPaese", e.paese).catch(console.error);
+  if (e.citta && e.paese) { CITTA_IMPARATE[normCitta(e.citta)] = e.paese; await setMeta("cittaImparate", CITTA_IMPARATE).catch(console.error); }
   // 2) poi provo a calcolare gli euro
   let nota = "";
   if (e.eur == null) {
@@ -350,7 +366,7 @@ $("sheet").addEventListener("click", ev => { if (ev.target === $("sheet")) chiud
 
 // ---------------------------------------------------------------------------
 // Riepilogo mese / anno
-// Vista 🌍: totali nella valuta originale, 3 valute per riga separate da un trattino.
+// Vista 🌍: totali nella valuta originale, 3 valute per riga separate da una barretta.
 // Vista €: tutto convertito in euro col cambio salvato in ogni spesa.
 // ---------------------------------------------------------------------------
 const MESI = ["G","F","M","A","M","G","L","A","S","O","N","D"];
@@ -358,7 +374,7 @@ const MESI = ["G","F","M","A","M","G","L","A","S","O","N","D"];
 function righeValute(mappa, pesoEur) {
   const voci = Object.entries(mappa).sort((a, b) => (pesoEur[b[0]] || 0) - (pesoEur[a[0]] || 0)).map(([v, t]) => fmt(t, v));
   const righe = []; for (let i = 0; i < voci.length; i += 3) righe.push(voci.slice(i, i + 3));
-  return righe.map(r => `<div class="totrow">${r.map(x => `<span class="cv">${esc(x)}</span>`).join('<span class="sep">–</span>')}</div>`).join("");
+  return righe.map(r => `<div class="totrow">${r.map(x => `<span class="cv">${esc(x)}</span>`).join('<span class="sep" aria-hidden="true"></span>')}</div>`).join("");
 }
 function disegnaRiepilogo() {
   const { periodo, vista } = STATO; let ref = STATO.ref;
@@ -476,8 +492,9 @@ async function avvio() {
   VALUTE.forEach(v => $("f-val").add(new Option(v, v)));
   $("f-data").value = oggiISO();
   document.querySelectorAll("nav button").forEach(b => b.onclick = () => vai(b.dataset.v));
-  $("f-paese").onchange = () => { const p = paese($("f-paese").value); if (p) $("f-val").value = p[2]; aggiornaHintEuro(); };
+  $("f-paese").onchange = () => { $("f-paesehint").textContent = ""; const p = paese($("f-paese").value); if (p) $("f-val").value = p[2]; aggiornaHintEuro(); };
   ["f-desc", "f-nome", "f-luogo", "f-citta", "f-link"].forEach(i => $(i).oninput = aggiornaMaps);
+  $("f-citta").addEventListener("input", cittaCambiata);
   ["f-imp", "f-val", "f-data"].forEach(i => $(i).addEventListener("input", aggiornaHintEuro));
   $("f-salva").onclick = () => salva().catch(err => { $("f-msg").className = "msg err"; $("f-msg").textContent = "Errore: " + err.message; });
   $("f-annulla").onclick = () => { svuotaModulo(); disegnaChips(); };
@@ -494,6 +511,7 @@ async function avvio() {
   }
   SPESE = await tutte("spese");
   STATO.ultimoBackup = await getMeta("ultimoBackup", null);
+  CITTA_IMPARATE = await getMeta("cittaImparate", {});
   const up = await getMeta("ultimoPaese", "IT"); $("f-paese").value = up; $("f-val").value = paese(up)?.[2] || "EUR";
   // chiedo a iOS di non cancellare i dati per liberare spazio
   try { if (navigator.storage?.persist) STATO.persistente = (await navigator.storage.persisted()) || (await navigator.storage.persist()); } catch (e) { console.warn(e); }

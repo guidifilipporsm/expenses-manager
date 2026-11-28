@@ -7,7 +7,8 @@
 - Provata in Chromium con schermo da iPhone 13 e tassi finti. **Non ancora provata su un iPhone vero.**
 - Repository GitHub non ancora creato: si crea dopo il 2/12/2026 (account da tenere libero fino ad allora).
 
+- 28/11 notte: app pubblicata su https://guidifilipporsm.github.io/expenses-manager/ e installata da Filippo sull'iPhone. Aggiunti: paese automatico dalla città (elenco in `citta.js` + città imparate dalle spese salvate), maiuscola automatica nei campi, separatore a barretta tra le valute, paesi SM/MC/HU/CA/MX.
+
 ## Prossimi passi
-1. Filippo crea il repository pubblico `expenses-manager` (dopo il 2/12) e attiva GitHub Pages.
-2. Push del codice, prova su iPhone, aggiunta alla Home.
-3. Idee per dopo: foto dello scontrino, raggruppare le spese per trasferta (es. "GP Silverstone"), widget, grafici per paese.
+1. Aggiungere città/paesi quando servono (in `citta.js` e `PAESI` in `app.js`).
+2. Idee per dopo: foto dello scontrino, raggruppare le spese per trasferta (es. "GP Silverstone"), widget, grafici per paese.

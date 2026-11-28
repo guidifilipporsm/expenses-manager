@@ -40,20 +40,21 @@
     </div>
     <div><span class="lbl">Categoria</span><div class="chips" id="f-cat"></div></div>
     <div id="w-sub"><span class="lbl">Tipo</span><div class="chips" id="f-sub"></div></div>
-    <div id="w-desc"><label for="f-desc" id="l-desc">Descrizione</label><input id="f-desc"></div>
-    <div id="w-nome"><label for="f-nome" id="l-nome">Nome del locale</label><input id="f-nome"></div>
-    <div id="w-luogo"><label for="f-luogo" id="l-luogo">Luogo</label><input id="f-luogo"></div>
+    <div id="w-desc"><label for="f-desc" id="l-desc">Descrizione</label><input id="f-desc" autocapitalize="sentences"></div>
+    <div id="w-nome"><label for="f-nome" id="l-nome">Nome del locale</label><input id="f-nome" autocapitalize="sentences"></div>
+    <div id="w-luogo"><label for="f-luogo" id="l-luogo">Luogo</label><input id="f-luogo" autocapitalize="sentences"></div>
     <div class="row2">
-      <div><label for="f-citta">Città</label><input id="f-citta" placeholder="es. Londra"></div>
+      <div><label for="f-citta">Città</label><input id="f-citta" placeholder="es. Londra" autocapitalize="words" autocomplete="off"></div>
       <div><label for="f-paese">Paese</label><select id="f-paese"></select></div>
     </div>
+    <div class="hint" id="f-paesehint" style="margin-top:-8px"></div>
     <div class="maps" id="f-maps"></div>
-    <div><label for="f-note">Note</label><textarea id="f-note" placeholder="es. cena con il team dopo le qualifiche"></textarea></div>
+    <div><label for="f-note">Note</label><textarea id="f-note" autocapitalize="sentences" placeholder="es. cena con il team dopo le qualifiche"></textarea></div>
     <details id="f-altro">
       <summary>Data, link esatto, euro a mano</summary>
       <div style="display:flex;flex-direction:column;gap:14px">
         <div><label for="f-data">Data</label><input id="f-data" type="date"></div>
-        <div><label for="f-link">Link Google Maps esatto (facoltativo)</label><input id="f-link" inputmode="url" placeholder="incolla qui se vuoi il punto preciso"></div>
+        <div><label for="f-link">Link Google Maps esatto (facoltativo)</label><input id="f-link" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="incolla qui se vuoi il punto preciso"></div>
         <div><label for="f-eur">Importo in euro (facoltativo)</label><input id="f-eur" inputmode="decimal" placeholder="vuoto = calcolato col cambio del giorno">
           <div class="hint">Utile se l'estratto conto della carta dice una cifra diversa (es. Argentina).</div></div>
       </div>
@@ -92,6 +93,7 @@
 <div id="sheet" class="sheet" hidden><div id="sheet-body"></div></div>
 <input type="file" id="imp-file" accept="application/json,.json" hidden>
 
+<script src="citta.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
